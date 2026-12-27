@@ -1,31 +1,16 @@
 {
   "issue_types": [
-    {"name":"Theme","description":"High-level strategic OKR aligned with vision, mission and values; it exists to be defined, measured and optimized.","color":"PURPLE"},
-    {"name":"Initiative","description":"SMART goal under a Theme that defines, measures or optimizes it.","color":"BLUE"},
-    {"name":"Epic","description":"Deliberate delivery umbrella grouping stories, bugs, and tasks.","color":"PURPLE"},
-    {"name":"Story","description":"User-facing capability with acceptance criteria.","color":"GREEN"},
-    {"name":"Bug","description":"Incorrect behavior with expected behavior and reproduction evidence.","color":"RED"},
-    {"name":"Task","description":"A scoped piece of work with completion criteria.","color":"YELLOW"},
-    {"name":"SubTask","description":"Implementation step linked to a Story, Bug, or Task.","color":"GRAY"}
+    {"name":"Theme","description":"High-level strategic OKR aligned with vision, mission and values; it exists to be defined, measured and optimized.","color":"PURPLE"}
   ],
   "fields": [
-    {"name":"Status","options":["Backlog","To Do","In Progress","In Review","Done"]},
     {"name":"Theme Maturity","options":["0 - Incomplete","1 - Initial","2 - Managed","3 - Defined","4 - Quantitatively Managed","5 - Optimizing"]},
     {"name":"Theme Kind","options":["Capability","Outcome"]},
     {"name":"Priority","options":["P0 - Critical","P1 - High","P2 - Medium","P3 - Low"]}
   ],
   "views": [
-    {"name":"All work","filter":"","column":"Status"},
     {"name":"Themes","filter":"type:Theme","column":"Theme Maturity"}
   ],
-  "card_fields": ["Title","Assignees","Parent issue","Sub-issues progress","Priority","Theme Kind","Theme Maturity"],
-  "intake_labels": ["intake:idea","intake:feature","intake:bug","intake:automation","intake:decision","intake:risk","triage"],
-  "area_labels": ["area:quality","area:engineering","area:security","area:privacy","area:finance","area:legal"],
-  "delivery_types": ["Story","Bug","Task"],
-  "transitions": {
-    "To Do":["Backlog"],
-    "In Progress":["To Do","In Review"],
-    "In Review":["In Progress"],
-    "Done":["In Progress","In Review"]
-  }
+  "card_fields": ["Title","Assignees","Sub-issues progress","Priority","Theme Kind"],
+  "intake_labels": ["triage"],
+  "area_labels": []
 }

@@ -163,8 +163,8 @@ MOCK
 
 # ----------------------------------------------------------------------------
 # @brief Verify that each shipped board configuration is a no-op once applied.
-@test "leadership and management configurations are no-ops once applied" {
-  for name in leadership.json management.json; do
+@test "leadership, management and engineering configurations are no-ops once applied" {
+  for name in leadership.json management.json engineering.json; do
     build_fixtures "$name"
     run bash "$SCRIPT" --repo example/project --project 12 --config "$BATS_TEST_DIRNAME/../config/$name" --apply
     [ "$status" -eq 0 ]
@@ -175,8 +175,8 @@ MOCK
 # ----------------------------------------------------------------------------
 # @brief Verify that an empty project receives every field and board of each
 #        shipped configuration, and that a second apply writes nothing.
-@test "leadership and management configurations fill an empty project" {
-  for name in leadership.json management.json; do
+@test "leadership, management and engineering configurations fill an empty project" {
+  for name in leadership.json management.json engineering.json; do
     config="$BATS_TEST_DIRNAME/../config/$name"
     build_fixtures "$name"
     printf '[[]]\n' > "$FIXTURES/types"
@@ -225,8 +225,10 @@ MOCK
 # @brief Verify that every stage path keeps the order of the Stage field and
 #        names only its options.
 @test "stage paths follow the Stage field order" {
-  jq -e '
+  for name in management.json engineering.json; do
+    jq -e '
     ([.fields[]|select(.name=="Stage")|.options][0]) as $stages |
     (.stage_paths|length) > 0 and
-    ([.stage_paths[] | . as $path | ($path|length) > 0 and ($path == [$stages[] | select(. as $s | $path | index($s))])] | all)' "$BATS_TEST_DIRNAME/../config/management.json"
+    ([.stage_paths[] | . as $path | ($path|length) > 0 and ($path == [$stages[] | select(. as $s | $path | index($s))])] | all)' "$BATS_TEST_DIRNAME/../config/$name"
+  done
 }

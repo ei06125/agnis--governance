@@ -1,29 +1,19 @@
 {
   "issue_types": [
-    {"name":"Theme","description":"High-level strategic OKR aligned with vision, mission and values; it exists to be defined, measured and optimized.","color":"PURPLE"},
-    {"name":"Initiative","description":"SMART goal under a Theme that defines, measures or optimizes it.","color":"BLUE"},
-    {"name":"Epic","description":"Deliberate delivery umbrella grouping stories, bugs, and tasks.","color":"PURPLE"},
-    {"name":"Story","description":"User-facing capability with acceptance criteria.","color":"GREEN"},
-    {"name":"Bug","description":"Incorrect behavior with expected behavior and reproduction evidence.","color":"RED"},
-    {"name":"Task","description":"A scoped piece of work with completion criteria.","color":"YELLOW"},
-    {"name":"SubTask","description":"Implementation step linked to a Story, Bug, or Task.","color":"GRAY"}
+    {"name":"Initiative","description":"SMART goal under a Theme that defines, measures or optimizes it.","color":"BLUE"}
   ],
   "fields": [
-    {"name":"Status","options":["Backlog","To Do","In Progress","In Review","Done"]},
     {"name":"Stage","options":["Request","Define","Design","Verify","Produce","Evaluate","Deliver","Operate"]},
     {"name":"Purpose","options":["Define","Measure","Optimize"]},
     {"name":"Function","options":["Engineering","Product","Marketing","Finance","Legal","People","Operations"]},
-    {"name":"Epic Status","options":["Backlog","In Progress","Ready for Release","Released"]},
     {"name":"Priority","options":["P0 - Critical","P1 - High","P2 - Medium","P3 - Low"]},
     {"name":"Interaction points","type":"NUMBER"}
   ],
   "views": [
-    {"name":"All work","filter":"","column":"Status"},
     {"name":"Initiatives","filter":"type:Initiative","column":"Stage"},
     {"name":"Roadmap","filter":"type:Initiative","column":"Priority"},
     {"name":"Purposes","filter":"type:Initiative","column":"Purpose"},
-    {"name":"Functions","filter":"type:Initiative","column":"Function"},
-    {"name":"Epics","filter":"type:Epic","column":"Epic Status"}
+    {"name":"Functions","filter":"type:Initiative","column":"Function"}
   ],
   "card_fields": ["Title","Assignees","Parent issue","Sub-issues progress","Priority","Purpose","Function","Stage","Interaction points"],
   "stage_paths": {
@@ -32,13 +22,6 @@
     "Spike":["Request","Produce","Evaluate"],
     "Document":["Request","Define","Produce","Evaluate","Deliver"]
   },
-  "intake_labels": ["intake:idea","intake:feature","intake:bug","intake:automation","triage"],
-  "area_labels": ["area:quality","area:engineering","area:security","area:privacy","area:finance","area:legal"],
-  "delivery_types": ["Story","Bug","Task"],
-  "transitions": {
-    "To Do":["Backlog"],
-    "In Progress":["To Do","In Review"],
-    "In Review":["In Progress"],
-    "Done":["In Progress","In Review"]
-  }
+  "intake_labels": ["triage"],
+  "area_labels": []
 }

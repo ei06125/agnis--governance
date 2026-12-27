@@ -20,18 +20,21 @@ The source of truth is [config/kanban.json](config/kanban.json). Copy it and pas
 
 ## Leadership and management boards
 
-Two further configurations describe the boards above the delivery board. Pass one with `--config` to both commands.
+Work lives on three levels of board, and each level holds only its own issue types:
 
-| Configuration | Holds | Boards |
-| --- | --- | --- |
-| [config/leadership.json](config/leadership.json) | Themes, decisions and risks | All work, Themes (by Theme Maturity) |
-| [config/management.json](config/management.json) | Initiatives and Epics of every function | All work, Initiatives (by Stage), Roadmap (by Priority), Purposes (by Purpose), Functions (by Function), Epics (by Epic Status) |
+| Level | Holds | Configuration | Boards |
+| --- | --- | --- | --- |
+| Leadership | Themes | [config/leadership.json](config/leadership.json) | Themes (by Theme Maturity) |
+| Management | Initiatives | [config/management.json](config/management.json) | Initiatives (by Stage), Roadmap (by Priority), Purposes (by Purpose), Functions (by Function) |
+| Operations, one per team or repository | Epics, Stories, Bugs, Tasks and SubTasks | [config/engineering.json](config/engineering.json) | Work (by Stage), Epics (by Epic Status) |
 
-For the `ei06125` account these are [project 15, `ei06125--leadership`](https://github.com/users/ei06125/projects/15), backed by `ei06125/ei06125-leadership`, and [project 16, `ei06125--management`](https://github.com/users/ei06125/projects/16), backed by `ei06125/github-project-settings`. Rerun with `--project 15` or `--project 16`, never `--create`.
+A leadership board never shows an Epic or a Story, and an operations board never shows a Theme. Each configuration therefore names only the issue types of its level. Pass a configuration with `--config`. [config/kanban.json](config/kanban.json), the default, is the original single board that mixes all levels; it stays for the projects already built from it.
 
-A Theme is a high-level strategic OKR aligned with the vision, mission and values. Its purpose is to be defined, measured and optimized: for example Cost, optimizing the tokens that are not used. A Theme is never closed. It has no workflow status: its board column is `Theme Maturity`, the CMMI level the Theme has reached, from **0 - Incomplete** through 1 - Initial, 2 - Managed, 3 - Defined and 4 - Quantitatively Managed to **5 - Optimizing**. The configuration is the source of truth for the columns; a Theme's own level is where it sits on the board, set by hand. A Theme moves right when its Initiatives show the level is held, and left when it is lost. `Theme Kind` separates capability Themes (how the work is done) from outcome Themes (what is delivered and for whom).
+For the `ei06125` account the leadership board is [project 15, `ei06125--leadership`](https://github.com/users/ei06125/projects/15), backed by `ei06125/ei06125-leadership`, and the management board is [project 16, `ei06125--management`](https://github.com/users/ei06125/projects/16), backed by `ei06125/github-project-settings`. Rerun with `--project 15` or `--project 16`, never `--create`.
 
-There is no level between a Theme and its Initiatives. An Initiative is a SMART goal that serves one `Purpose` for its Theme: **Define** it ("in order to define Cost, by a date, we will research the industry and settle on a definition we can measure"), **Measure** it (hooks, daemons and reports that record it continuously) or **Optimize** it (changes that move the measure). The purposes line up with the upper maturity levels: a Theme is 3 - Defined once it has a definition, 4 - Quantitatively Managed once it is measured, and 5 - Optimizing once the measure drives the changes.
+A Theme is a high-level strategic OKR aligned with the vision, mission and values. Its purpose is to be defined, measured and optimized: for example Cost, optimizing the tokens that are not used. A Theme is never closed. It has no workflow status: its board column is `Theme Maturity`, the CMMI level the Theme has reached, from **0 - Incomplete** through 1 - Initial, 2 - Managed, 3 - Defined and 4 - Quantitatively Managed to **5 - Optimizing**. The configuration is the source of truth for the columns; a Theme's own level is where it sits on the board, set by hand. `Theme Kind` separates capability Themes (how the work is done) from outcome Themes (what is delivered and for whom).
+
+There is no level between a Theme and its Initiatives. An Initiative is a SMART goal that serves one `Purpose` for its Theme: **Define** it ("in order to define Cost, by a date, we will research the industry and settle on a definition we can measure"), **Measure** it (hooks, daemons and reports that record it continuously) or **Optimize** it (changes that move the measure).
 
 An Initiative travels through one `Stage` field shared by every function: **Request → Define → Design → Verify → Produce → Evaluate → Deliver → Operate**. Each function reads the stages in its own terms; the Engineering reading (requirements, system design and architecture, implementation and so on) is in [templates/management/ISSUE_TEMPLATE/initiative_engineering.yml](templates/management/ISSUE_TEMPLATE/initiative_engineering.yml). `Function` names the owning function: Engineering, Product, Marketing, Finance, Legal, People or Operations.
 
@@ -39,7 +42,17 @@ Not every Initiative needs every stage. `stage_paths` in the management configur
 
 `Interaction points` is a number field: the count of the owner's interactions between giving an idea and its delivery, the idea included. It is filled in by hand from the list kept in the Initiative.
 
-A field with `"type":"NUMBER"` and no `options` is created as a number field. An existing field of the same name and another kind stops the run. Fields whose name ends in `Status` produce `status:*` labels; `Stage`, `Purpose`, `Function`, `Theme Kind` and `Theme Maturity` do not.
+### Engineering operations board
+
+`config/engineering.json` sets up the project of any engineering repository or team. Stories, Bugs and Tasks move through the software development lifecycle in one `Stage` field: **New → Requirements → Design → Verification → Implementation → Evaluation → Delivery → Maintenance**. These are the engineering names of the management stages (Request, Define, Design, Verify, Produce, Evaluate, Deliver, Operate). Its `stage_paths` name the usual routes, so that a bug fix or a spike can leave stages out. Epics keep their own `Epic Status`, and SubTasks their `SubTask Status`. Other departments get their own operations configuration when they need one.
+
+```bash
+bash scripts/setup-project.sh --repo OWNER/REPO --create 'Engineering Work' --config config/engineering.json --apply
+```
+
+The transition workflows installed by `install-repo-files.sh` still move the `Status` field of the default configuration (To Do, In Progress, In Review, Done). They do not move `Stage` yet: on an engineering board, change the Stage by hand or through the Projects API.
+
+A field with `"type":"NUMBER"` and no `options` is created as a number field. An existing field of the same name and another kind stops the run.
 
 The forms under `templates/management/` and `templates/leadership/` are not installed by `install-repo-files.sh`, which copies only `templates/ISSUE_TEMPLATE/`. Copy them by hand into the repository that backs each board.
 
