@@ -1,5 +1,5 @@
 name: Theme
-description: A standing strategic direction. A Theme does not close; its Objectives do.
+description: A standing strategic direction. A Theme is never closed; it matures, and its Objectives are what get reached.
 title: "[Theme] "
 labels: ["type:theme", "triage"]
 body:
@@ -18,6 +18,20 @@ body:
       options:
         - Capability
         - Outcome
+    validations:
+      required: true
+  - type: dropdown
+    id: maturity
+    attributes:
+      label: Current maturity
+      description: The CMMI level held today, with evidence in the next field. Also set the Theme Maturity field.
+      options:
+        - 0 - Incomplete
+        - 1 - Initial
+        - 2 - Managed
+        - 3 - Defined
+        - 4 - Quantitatively Managed
+        - 5 - Optimizing
     validations:
       required: true
   - type: textarea

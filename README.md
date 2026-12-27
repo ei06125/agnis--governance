@@ -24,12 +24,12 @@ Two further configurations describe the boards above the delivery board. Pass on
 
 | Configuration | Holds | Boards |
 | --- | --- | --- |
-| [config/leadership.json](config/leadership.json) | Themes, Objectives, decisions and risks | All work, Themes (by Theme Status), Objectives (by Objective Status) |
+| [config/leadership.json](config/leadership.json) | Themes, Objectives, decisions and risks | All work, Themes (by Theme Maturity), Objectives (by Objective Status) |
 | [config/management.json](config/management.json) | Initiatives and Epics of every function | All work, Initiatives (by Stage), Roadmap (by Priority), Functions (by Function), Epics (by Epic Status) |
 
 For the `ei06125` account these are [project 15, `ei06125--leadership`](https://github.com/users/ei06125/projects/15), backed by `ei06125/ei06125-leadership`, and [project 16, `ei06125--management`](https://github.com/users/ei06125/projects/16), backed by `ei06125/github-project-settings`. Rerun with `--project 15` or `--project 16`, never `--create`.
 
-A Theme is a standing direction and does not close. `Theme Kind` separates capability Themes (how the work is done) from outcome Themes (what is delivered and for whom). An Objective is a measurable result under a Theme, with key results and a review date; it is a native issue type.
+A Theme is a standing direction and is never closed. It has no workflow status: its board column is `Theme Maturity`, the CMMI level the Theme has reached, from **0 - Incomplete** through 1 - Initial, 2 - Managed, 3 - Defined and 4 - Quantitatively Managed to **5 - Optimizing**. A Theme moves right when its Objectives show the level is held, and left when it is lost. `Theme Kind` separates capability Themes (how the work is done) from outcome Themes (what is delivered and for whom). An Objective is a measurable result under a Theme, with key results and a review date; it is a native issue type.
 
 An Initiative travels through one `Stage` field shared by every function: **Request → Define → Design → Verify → Produce → Evaluate → Deliver → Operate**. Each function reads the stages in its own terms; the Engineering reading (requirements, system design and architecture, implementation and so on) is in [templates/management/ISSUE_TEMPLATE/initiative_engineering.yml](templates/management/ISSUE_TEMPLATE/initiative_engineering.yml). `Function` names the owning function: Engineering, Product, Marketing, Finance, Legal, People or Operations.
 
@@ -37,7 +37,7 @@ Not every Initiative needs every stage. `stage_paths` in the management configur
 
 `Interaction points` is a number field: the count of the owner's interactions between giving an idea and its delivery, the idea included. It is filled in by hand from the list kept in the Initiative.
 
-A field with `"type":"NUMBER"` and no `options` is created as a number field. An existing field of the same name and another kind stops the run. Fields whose name ends in `Status` produce `status:*` labels; `Stage`, `Function` and `Theme Kind` do not.
+A field with `"type":"NUMBER"` and no `options` is created as a number field. An existing field of the same name and another kind stops the run. Fields whose name ends in `Status` produce `status:*` labels; `Stage`, `Function`, `Theme Kind` and `Theme Maturity` do not.
 
 The forms under `templates/management/` and `templates/leadership/` are not installed by `install-repo-files.sh`, which copies only `templates/ISSUE_TEMPLATE/`. Copy them by hand into the repository that backs each board.
 

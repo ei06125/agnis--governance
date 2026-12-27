@@ -11,17 +11,17 @@
   ],
   "fields": [
     {"name":"Status","options":["Backlog","To Do","In Progress","In Review","Done"]},
-    {"name":"Theme Status","options":["Proposed","Strategy Review","Approved","Active","Outcome Review","Closed"]},
+    {"name":"Theme Maturity","options":["0 - Incomplete","1 - Initial","2 - Managed","3 - Defined","4 - Quantitatively Managed","5 - Optimizing"]},
     {"name":"Theme Kind","options":["Capability","Outcome"]},
     {"name":"Objective Status","options":["Proposed","Committed","On Track","At Risk","Achieved","Missed"]},
     {"name":"Priority","options":["P0 - Critical","P1 - High","P2 - Medium","P3 - Low"]}
   ],
   "views": [
     {"name":"All work","filter":"","column":"Status"},
-    {"name":"Themes","filter":"type:Theme","column":"Theme Status"},
+    {"name":"Themes","filter":"type:Theme","column":"Theme Maturity"},
     {"name":"Objectives","filter":"type:Objective","column":"Objective Status"}
   ],
-  "card_fields": ["Title","Assignees","Parent issue","Sub-issues progress","Priority","Theme Kind"],
+  "card_fields": ["Title","Assignees","Parent issue","Sub-issues progress","Priority","Theme Kind","Theme Maturity"],
   "intake_labels": ["intake:idea","intake:feature","intake:bug","intake:automation","intake:decision","intake:risk","triage"],
   "area_labels": ["area:quality","area:engineering","area:security","area:privacy","area:finance","area:legal"],
   "delivery_types": ["Story","Bug","Task"],
