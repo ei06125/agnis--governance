@@ -1,0 +1,83 @@
+name: Initiative (Engineering)
+description: A piece of engineering work that travels from an idea to a deliverable in production.
+title: "[Initiative] "
+labels: ["type:initiative", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        An Initiative moves through the Stage field of the management board. Engineering reads the stages as:
+
+        | Stage | Engineering meaning |
+        | --- | --- |
+        | Request | Idea, feature request or bug report |
+        | Define | Requirements and specification: use cases, user stories, acceptance criteria |
+        | Design | System design and architecture: functional and non-functional requirements |
+        | Verify | Acceptance scenarios (Gherkin), formal models and proofs, end-to-end test design |
+        | Produce | Implementation, test first |
+        | Evaluate | Quality, security and performance review; approval or rejection |
+        | Deliver | Packaging, installation, CI/CD, environments, artifacts and registries |
+        | Operate | Run, observe and maintain |
+
+        Set the native issue type to Initiative, the Function field to Engineering and the parent issue to its Theme or Objective when triaging.
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Outcome
+      description: What exists in production when this is done, and who uses it.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why
+      description: The Theme or Objective this serves, and what it changes there.
+    validations:
+      required: true
+  - type: dropdown
+    id: path
+    attributes:
+      label: Stage path
+      description: The pre-filled paths are defined in config/management.json (stage_paths).
+      options:
+        - Full
+        - Bug fix
+        - Spike
+        - Document
+        - Other (list the stages below)
+    validations:
+      required: true
+  - type: checkboxes
+    id: stages
+    attributes:
+      label: Stages that apply
+      description: Tick every stage this Initiative goes through.
+      options:
+        - label: Request
+        - label: Define
+        - label: Design
+        - label: Verify
+        - label: Produce
+        - label: Evaluate
+        - label: Deliver
+        - label: Operate
+  - type: textarea
+    id: skipped
+    attributes:
+      label: Skipped stages and why
+      description: One line per stage left out. Write "none" for the full path.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Observable conditions that make this done.
+  - type: textarea
+    id: interactions
+    attributes:
+      label: Interaction points
+      description: One line per interaction of the owner, from the idea to delivery, with the date and the stage. The idea itself is the first. The count goes into the Interaction points field.
+      value: "1. Idea given (Request)"
+    validations:
+      required: true

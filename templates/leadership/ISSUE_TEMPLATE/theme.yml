@@ -1,0 +1,48 @@
+name: Theme
+description: A standing strategic direction. A Theme does not close; its Objectives do.
+title: "[Theme] "
+labels: ["type:theme", "triage"]
+body:
+  - type: textarea
+    id: direction
+    attributes:
+      label: Direction
+      description: What this Theme pushes towards, in one or two sentences.
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      description: Capability is how the work is done. Outcome is what is delivered and for whom.
+      options:
+        - Capability
+        - Outcome
+    validations:
+      required: true
+  - type: textarea
+    id: measures
+    attributes:
+      label: How it is measured
+      description: The indicators that show movement. Each becomes an Objective with key results.
+    validations:
+      required: true
+  - type: input
+    id: owner
+    attributes:
+      label: Owner
+      description: The role accountable for this Theme.
+    validations:
+      required: true
+  - type: input
+    id: review
+    attributes:
+      label: Next review date
+      description: Date in the form YYYY-MM-DD.
+    validations:
+      required: true
+  - type: textarea
+    id: out_of_scope
+    attributes:
+      label: Out of scope
+      description: What this Theme deliberately does not cover.

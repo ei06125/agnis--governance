@@ -1,0 +1,43 @@
+{
+  "issue_types": [
+    {"name":"Theme","description":"Strategic objective with an owner, measurable outcomes, and review date.","color":"PURPLE"},
+    {"name":"Objective","description":"Measurable result under a Theme with key results and a review date.","color":"ORANGE"},
+    {"name":"Initiative","description":"Deliberate business investment grouping epics and validating benefits.","color":"BLUE"},
+    {"name":"Epic","description":"Deliberate delivery umbrella grouping stories, bugs, and tasks.","color":"PURPLE"},
+    {"name":"Story","description":"User-facing capability with acceptance criteria.","color":"GREEN"},
+    {"name":"Bug","description":"Incorrect behavior with expected behavior and reproduction evidence.","color":"RED"},
+    {"name":"Task","description":"A scoped piece of work with completion criteria.","color":"YELLOW"},
+    {"name":"SubTask","description":"Implementation step linked to a Story, Bug, or Task.","color":"GRAY"}
+  ],
+  "fields": [
+    {"name":"Status","options":["Backlog","To Do","In Progress","In Review","Done"]},
+    {"name":"Stage","options":["Request","Define","Design","Verify","Produce","Evaluate","Deliver","Operate"]},
+    {"name":"Function","options":["Engineering","Product","Marketing","Finance","Legal","People","Operations"]},
+    {"name":"Epic Status","options":["Backlog","In Progress","Ready for Release","Released"]},
+    {"name":"Priority","options":["P0 - Critical","P1 - High","P2 - Medium","P3 - Low"]},
+    {"name":"Interaction points","type":"NUMBER"}
+  ],
+  "views": [
+    {"name":"All work","filter":"","column":"Status"},
+    {"name":"Initiatives","filter":"type:Initiative","column":"Stage"},
+    {"name":"Roadmap","filter":"type:Initiative","column":"Priority"},
+    {"name":"Functions","filter":"type:Initiative","column":"Function"},
+    {"name":"Epics","filter":"type:Epic","column":"Epic Status"}
+  ],
+  "card_fields": ["Title","Assignees","Parent issue","Sub-issues progress","Priority","Function","Stage","Interaction points"],
+  "stage_paths": {
+    "Full":["Request","Define","Design","Verify","Produce","Evaluate","Deliver","Operate"],
+    "Bug fix":["Request","Verify","Produce","Evaluate","Deliver"],
+    "Spike":["Request","Produce","Evaluate"],
+    "Document":["Request","Define","Produce","Evaluate","Deliver"]
+  },
+  "intake_labels": ["intake:idea","intake:feature","intake:bug","intake:automation","triage"],
+  "area_labels": ["area:quality","area:engineering","area:security","area:privacy","area:finance","area:legal"],
+  "delivery_types": ["Story","Bug","Task"],
+  "transitions": {
+    "To Do":["Backlog"],
+    "In Progress":["To Do","In Review"],
+    "In Review":["In Progress"],
+    "Done":["In Progress","In Review"]
+  }
+}

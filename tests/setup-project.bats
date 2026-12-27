@@ -9,22 +9,31 @@
 # ============================================================================
 
 # ----------------------------------------------------------------------------
-# @brief Create isolated fixtures for each test.
+# @brief Write the types, labels and project a configuration describes, as if
+#        that configuration were already applied.
+# @param $1 Configuration file name inside config/.
+build_fixtures() {
+  config="$BATS_TEST_DIRNAME/../config/$1"
+  jq '[.issue_types|map({name})]' "$config" > "$FIXTURES/types"
+  jq '[([.intake_labels[],.area_labels[],(.issue_types[]|"type:"+(.name|ascii_downcase)),(.fields[]|select(.name|endswith("Status"))|.options[]|"status:"+(ascii_downcase|gsub(" ";"-")))]|unique|map({name:.}))]' "$config" > "$FIXTURES/labels"
+  jq '
+    . as $c |
+    ([.fields | to_entries[] | {id:("F"+(.key|tostring)),databaseId:(100+.key),name:.value.name} +
+        (if .value.options then {dataType:"SINGLE_SELECT",options:[.value.options[]|{id:.,name:.,color:"GRAY",description:""}]} else {dataType:.value.type} end)] +
+     [{id:"TITLE",databaseId:1,name:"Title"},{id:"ASSIGNEES",databaseId:2,name:"Assignees"},{id:"PARENT",databaseId:3,name:"Parent issue"},{id:"PROGRESS",databaseId:4,name:"Sub-issues progress"}]) as $fields |
+    {id:"PROJECT",number:12,url:"https://example.invalid/project",fields:{pageInfo:{hasNextPage:false},nodes:$fields},
+     views:{pageInfo:{hasNextPage:false},nodes:[$c.views[]|{id:.name,name,layout:"BOARD_LAYOUT",filter,verticalGroupByFields:{nodes:[{name:.column}]},fields:{nodes:[$c.card_fields[] as $name|$fields[]|select(.name==$name)|{id}]}}]}}
+  ' "$config" > "$FIXTURES/project"
+}
+
+# ----------------------------------------------------------------------------
+# @brief Create isolated fixtures and a mock gh for each test.
 setup() {
   export SCRIPT="$BATS_TEST_DIRNAME/../scripts/setup-project.sh"
   export FIXTURES="$BATS_TEST_TMPDIR"
   export PATH="$FIXTURES/bin:$PATH"
   mkdir -p "$FIXTURES/bin"
-  config="$BATS_TEST_DIRNAME/../config/kanban.json"
-  jq '[.issue_types|map({name})]' "$config" > "$FIXTURES/types"
-  jq '[([.intake_labels[],.area_labels[],(.issue_types[]|"type:"+(.name|ascii_downcase)),(.fields[]|select(.name|endswith("Status"))|.options[]|"status:"+(ascii_downcase|gsub(" ";"-")))]|unique|map({name:.}))]' "$config" > "$FIXTURES/labels"
-  jq '
-    . as $c |
-    ([.fields | to_entries[] | {id:("F"+(.key|tostring)),databaseId:(100+.key),name:.value.name,options:[.value.options[]|{id:.,name:.,color:"GRAY",description:""}]}] +
-     [{id:"TITLE",databaseId:1,name:"Title"},{id:"ASSIGNEES",databaseId:2,name:"Assignees"},{id:"PARENT",databaseId:3,name:"Parent issue"},{id:"PROGRESS",databaseId:4,name:"Sub-issues progress"}]) as $fields |
-    {id:"PROJECT",number:12,url:"https://example.invalid/project",fields:{pageInfo:{hasNextPage:false},nodes:$fields},
-     views:{pageInfo:{hasNextPage:false},nodes:[$c.views[]|{id:.name,name,layout:"BOARD_LAYOUT",filter,verticalGroupByFields:{nodes:[{name:.column}]},fields:{nodes:[$c.card_fields[] as $name|$fields[]|select(.name==$name)|{id}]}}]}}
-  ' "$config" > "$FIXTURES/project"
+  build_fixtures kanban.json
   cat > "$FIXTURES/bin/gh" <<'MOCK'
 #!/usr/bin/env bash
 set -euo pipefail
@@ -42,7 +51,7 @@ case "$*" in
           mv "$FIXTURES/changed" "$FIXTURES/types"
           ;;
         *'createProjectV2Field'*)
-          jq --argjson input "$input" '.fields.nodes += [{id:$input.name,databaseId:(200+(.fields.nodes|length)),name:$input.name,options:[$input.singleSelectOptions[]|. + {id:.name}]}]' "$FIXTURES/project" > "$FIXTURES/changed"
+          jq --argjson input "$input" '.fields.nodes += [{id:$input.name,databaseId:(200+(.fields.nodes|length)),name:$input.name,dataType:$input.dataType} + (if $input.singleSelectOptions then {options:[$input.singleSelectOptions[]|. + {id:.name}]} else {} end)]' "$FIXTURES/project" > "$FIXTURES/changed"
           mv "$FIXTURES/changed" "$FIXTURES/project"
           ;;
         *'updateProjectV2Field'*)
@@ -150,4 +159,74 @@ MOCK
   run bash "$SCRIPT" --repo example/project --project 12 --apply
   [ "$status" -eq 0 ]
   [ "$(wc -l < "$FIXTURES/writes")" = "$writes_before" ]
+}
+
+# ----------------------------------------------------------------------------
+# @brief Verify that each shipped board configuration is a no-op once applied.
+@test "leadership and management configurations are no-ops once applied" {
+  for name in leadership.json management.json; do
+    build_fixtures "$name"
+    run bash "$SCRIPT" --repo example/project --project 12 --config "$BATS_TEST_DIRNAME/../config/$name" --apply
+    [ "$status" -eq 0 ]
+    [ ! -e "$FIXTURES/writes" ]
+  done
+}
+
+# ----------------------------------------------------------------------------
+# @brief Verify that an empty project receives every field and board of each
+#        shipped configuration, and that a second apply writes nothing.
+@test "leadership and management configurations fill an empty project" {
+  for name in leadership.json management.json; do
+    config="$BATS_TEST_DIRNAME/../config/$name"
+    build_fixtures "$name"
+    printf '[[]]\n' > "$FIXTURES/types"
+    printf '[[]]\n' > "$FIXTURES/labels"
+    jq --slurpfile c "$config" '.views.nodes=[] | .fields.nodes |= map(select(.name as $n | $c[0].fields | map(.name) | index($n) | not))' "$FIXTURES/project" > "$FIXTURES/changed"
+    mv "$FIXTURES/changed" "$FIXTURES/project"
+    rm -f "$FIXTURES/writes"
+    run env MOCK_WRITES=1 bash "$SCRIPT" --repo example/project --project 12 --config "$config" --apply
+    [ "$status" -eq 0 ]
+    jq -e --slurpfile c "$config" '
+      ([.views.nodes[].name] == [$c[0].views[].name]) and
+      ([$c[0].fields[].name] - [.fields.nodes[].name] == []) and
+      ([$c[0].views[] as $v | .views.nodes[] | select(.name==$v.name) | .verticalGroupByFields.nodes[0].name == $v.column] | all)' "$FIXTURES/project"
+    writes_before=$(wc -l < "$FIXTURES/writes")
+    run bash "$SCRIPT" --repo example/project --project 12 --config "$config" --apply
+    [ "$status" -eq 0 ]
+    [ "$(wc -l < "$FIXTURES/writes")" = "$writes_before" ]
+  done
+}
+
+# ----------------------------------------------------------------------------
+# @brief Verify that a number field is created as a number and has no options.
+@test "number field is created without options" {
+  build_fixtures management.json
+  jq '[.fields.nodes[]|select(.name=="Interaction points")] == [{id:"F5",databaseId:105,name:"Interaction points",dataType:"NUMBER"}]' "$FIXTURES/project" | command grep -qx true
+  jq '.views.nodes=[] | .fields.nodes |= map(select(.name!="Interaction points"))' "$FIXTURES/project" > "$FIXTURES/changed"
+  mv "$FIXTURES/changed" "$FIXTURES/project"
+  run env MOCK_WRITES=1 bash "$SCRIPT" --repo example/project --project 12 --config "$BATS_TEST_DIRNAME/../config/management.json" --apply
+  [ "$status" -eq 0 ]
+  jq -e '[.fields.nodes[]|select(.name=="Interaction points")|(.dataType=="NUMBER" and (has("options")|not))] == [true]' "$FIXTURES/project"
+}
+
+# ----------------------------------------------------------------------------
+# @brief Verify that a field of another kind is never reused as a number field.
+@test "existing field of another kind blocks a number field" {
+  build_fixtures management.json
+  jq '(.fields.nodes[]|select(.name=="Interaction points")|.dataType)="TEXT"' "$FIXTURES/project" > "$FIXTURES/changed"
+  mv "$FIXTURES/changed" "$FIXTURES/project"
+  run bash "$SCRIPT" --repo example/project --project 12 --config "$BATS_TEST_DIRNAME/../config/management.json" --apply
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'not a number field'* ]]
+  [ ! -e "$FIXTURES/writes" ]
+}
+
+# ----------------------------------------------------------------------------
+# @brief Verify that every stage path keeps the order of the Stage field and
+#        names only its options.
+@test "stage paths follow the Stage field order" {
+  jq -e '
+    ([.fields[]|select(.name=="Stage")|.options][0]) as $stages |
+    (.stage_paths|length) > 0 and
+    ([.stage_paths[] | . as $path | ($path|length) > 0 and ($path == [$stages[] | select(. as $s | $path | index($s))])] | all)' "$BATS_TEST_DIRNAME/../config/management.json"
 }
