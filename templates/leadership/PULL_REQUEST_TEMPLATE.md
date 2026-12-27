@@ -4,7 +4,7 @@
 
 ## Serves
 
-<!-- The Theme, Objective or Decision this belongs to, as #number. Use "Closes #number" only when the change completes that item. -->
+<!-- The Theme, Initiative or Decision this belongs to, as #number. Use "Closes #number" only when the change completes that item. -->
 
 ## Evidence
 
@@ -14,7 +14,7 @@
 
 - [ ] Nothing private: no credentials, personal data or internal addresses.
 - [ ] Dates are absolute (YYYY-MM-DD) and each strategy document carries its next review date.
-- [ ] Links to Themes, Objectives and Initiatives resolve.
+- [ ] Links to Themes and Initiatives resolve.
 
 ## Checks run
 

@@ -1,5 +1,5 @@
 name: Risk
-description: Something that could prevent a Theme or Objective from being reached.
+description: Something that could hold a Theme back or stop an Initiative from being delivered.
 title: "[Risk] "
 labels: ["intake:risk", "triage"]
 body:

@@ -201,7 +201,7 @@ MOCK
 # @brief Verify that a number field is created as a number and has no options.
 @test "number field is created without options" {
   build_fixtures management.json
-  jq '[.fields.nodes[]|select(.name=="Interaction points")] == [{id:"F5",databaseId:105,name:"Interaction points",dataType:"NUMBER"}]' "$FIXTURES/project" | command grep -qx true
+  jq -e '[.fields.nodes[]|select(.name=="Interaction points")|(.dataType=="NUMBER" and (has("options")|not))] == [true]' "$FIXTURES/project"
   jq '.views.nodes=[] | .fields.nodes |= map(select(.name!="Interaction points"))' "$FIXTURES/project" > "$FIXTURES/changed"
   mv "$FIXTURES/changed" "$FIXTURES/project"
   run env MOCK_WRITES=1 bash "$SCRIPT" --repo example/project --project 12 --config "$BATS_TEST_DIRNAME/../config/management.json" --apply

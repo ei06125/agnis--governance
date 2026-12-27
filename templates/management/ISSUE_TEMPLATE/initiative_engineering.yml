@@ -1,5 +1,5 @@
 name: Initiative (Engineering)
-description: A piece of engineering work that travels from an idea to a deliverable in production.
+description: A SMART goal that defines, measures or optimizes a Theme, from an idea to a deliverable in production.
 title: "[Initiative] "
 labels: ["type:initiative", "triage"]
 body:
@@ -19,7 +19,32 @@ body:
         | Deliver | Packaging, installation, CI/CD, environments, artifacts and registries |
         | Operate | Run, observe and maintain |
 
-        Set the native issue type to Initiative, the Function field to Engineering and the parent issue to its Theme or Objective when triaging.
+        Set the native issue type to Initiative, the Function field to Engineering, the Purpose field and the parent issue to its Theme when triaging.
+  - type: input
+    id: theme
+    attributes:
+      label: Theme
+      description: The Theme this serves, as a link. Also set it as the parent issue.
+    validations:
+      required: true
+  - type: dropdown
+    id: purpose
+    attributes:
+      label: Purpose
+      description: What this does for the Theme.
+      options:
+        - Define
+        - Measure
+        - Optimize
+    validations:
+      required: true
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal (SMART)
+      description: "Specific, measurable, achievable, relevant and time-bound, in the form: In order to define, measure or optimize the Theme, by a date, we will do this, and it is done when that is observable."
+    validations:
+      required: true
   - type: textarea
     id: outcome
     attributes:
@@ -31,7 +56,7 @@ body:
     id: why
     attributes:
       label: Why
-      description: The Theme or Objective this serves, and what it changes there.
+      description: What this changes for the Theme, and why now.
     validations:
       required: true
   - type: dropdown
