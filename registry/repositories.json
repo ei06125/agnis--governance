@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "owner": "ei06125",
+  "kinds": {
+    "leadership": "Holds Themes. Backs the leadership board.",
+    "management": "Holds Initiatives. Backs the management board.",
+    "governance": "Defines the standards, the canonical files, this registry and the deviation permits.",
+    "audit": "Reports each repository's compliance with the standards.",
+    "infrastructure": "Makes the standards exist in their target repositories.",
+    "data": "Keeps evidence and audit reports.",
+    "operations-engineering": "Holds code and its Features, Bugs and Technical Work."
+  },
+  "profiles": {
+    "cpp": { "standard": "cpp-standard.yml", "status": "planned" },
+    "gherkin": { "standard": "gherkin-standard.yml", "status": "planned" },
+    "python": { "standard": "python-standard.yml", "status": "planned" },
+    "shell": { "standard": "shell-standard.yml", "status": "planned" },
+    "swift": { "standard": "swift-standard.yml", "status": "planned" },
+    "terraform": { "standard": "terraform-standard.yml", "status": "planned" },
+    "typescript": { "standard": "typescript-standard.yml", "status": "planned" }
+  },
+  "repositories": [
+    { "name": "ei06125-leadership", "kinds": ["leadership"], "profiles": [] },
+    { "name": "agnis--governance", "kinds": ["governance", "management"], "profiles": ["shell"], "note": "Renamed from github-project-settings on 2027-01-01." },
+    { "name": "agnis--audit", "kinds": ["audit"], "profiles": [], "note": "No code yet." },
+    { "name": "agnis--leadership-data", "kinds": ["data"], "profiles": ["shell"] },
+    { "name": "ei06125-infrastructure", "kinds": ["infrastructure"], "profiles": ["terraform"], "note": "No Terraform yet; the profile is declared ahead of the code." },
+    { "name": "ei06125-infrastructure-tfstate", "kinds": ["infrastructure"], "profiles": [], "note": "Encrypted Terraform state only." },
+    { "name": "agent-voice-system", "kinds": ["operations-engineering"], "profiles": ["python"] },
+    { "name": "agent-vision-system", "kinds": ["operations-engineering"], "profiles": ["swift", "python", "shell"] },
+    { "name": "agent-haptic-system", "kinds": ["operations-engineering"], "profiles": [], "note": "Empty repository." },
+    { "name": "agents-pubsub-dashboard", "kinds": ["operations-engineering"], "profiles": ["typescript", "shell"] },
+    { "name": "ai-orchestration-system", "kinds": ["operations-engineering"], "profiles": ["python", "shell"] },
+    { "name": "omg-claude-plugin", "kinds": ["operations-engineering"], "profiles": ["python", "gherkin"] },
+    { "name": "second-brain", "kinds": ["operations-engineering"], "profiles": ["python", "shell"] },
+    { "name": "DotFiles", "kinds": ["operations-engineering"], "profiles": ["shell"] },
+    { "name": "claude-settings", "kinds": ["operations-engineering"], "profiles": ["shell"], "note": "GitHub reports no language; declared by hand." },
+    { "name": "codex-settings", "kinds": ["operations-engineering"], "profiles": [], "note": "GitHub reports no language; to be checked." },
+    { "name": "agy-settings", "kinds": ["operations-engineering"], "profiles": ["shell"] },
+    { "name": "copilot-settings", "kinds": ["operations-engineering"], "profiles": [], "note": "GitHub reports no language; to be checked." }
+  ]
+}

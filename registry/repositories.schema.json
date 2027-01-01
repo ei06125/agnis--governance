@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "repositories.schema.json",
+  "title": "Registry of agnis system repositories",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "owner", "kinds", "profiles", "repositories"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "owner": { "type": "string" },
+    "kinds": {
+      "description": "What a repository is for. Decides its issue forms and pull request templates.",
+      "type": "object",
+      "additionalProperties": { "type": "string" }
+    },
+    "profiles": {
+      "description": "What a repository's code is. Decides which standards it must carry and run.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["standard", "status"],
+        "properties": {
+          "standard": { "description": "File name of the standard workflow under .github/workflows/", "type": "string", "pattern": "^[a-z0-9-]+-standard\\.yml$" },
+          "status": { "enum": ["planned", "available"] }
+        }
+      }
+    },
+    "repositories": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "kinds", "profiles"],
+        "properties": {
+          "name": { "type": "string", "pattern": "^[A-Za-z0-9_.-]+$" },
+          "kinds": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string" } },
+          "profiles": { "type": "array", "uniqueItems": true, "items": { "type": "string" } },
+          "note": { "type": "string" }
+        }
+      }
+    }
+  }
+}
