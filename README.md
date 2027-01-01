@@ -18,6 +18,12 @@ Native issue types are account/organization-wide. Workflow status and priority f
 
 The source of truth is [config/kanban.json](config/kanban.json). Copy it and pass `--config` to both commands to customize it. The setup never fabricates or reclassifies issues and never creates Theme/Epic/Initiative tickets merely to populate empty boards.
 
+## Registry of system repositories
+
+[registry/repositories.json](registry/repositories.json) names every agnis system repository, its kinds (what it is for) and its codebase profiles (what its code is), following [registry/repositories.schema.json](registry/repositories.schema.json). A kind decides the issue forms and pull request templates a repository carries; a profile decides which standard workflows it must carry and run, named `<profile>-standard.yml`. Infrastructure and audit read this file. A repository is a system repository when it is listed here and carries the GitHub topic `agnis`; the two lists must match.
+
+No standard workflow exists yet: every profile is `planned`.
+
 ## Leadership and management boards
 
 Work lives on three levels of board, and each level holds only its own issue types:
@@ -30,7 +36,7 @@ Work lives on three levels of board, and each level holds only its own issue typ
 
 A leadership board never shows an Epic or a Story, and an operations board never shows a Theme. Each configuration therefore names only the issue types of its level. Pass a configuration with `--config`. [config/kanban.json](config/kanban.json), the default, is the original single board that mixes all levels; it stays for the projects already built from it.
 
-For the `ei06125` account the leadership board is [project 15, `ei06125--leadership`](https://github.com/users/ei06125/projects/15), backed by `ei06125/ei06125-leadership`, and the management board is [project 16, `ei06125--management`](https://github.com/users/ei06125/projects/16), backed by `ei06125/github-project-settings`. Rerun with `--project 15` or `--project 16`, never `--create`.
+For the `ei06125` account the leadership board is [project 15, `ei06125--leadership`](https://github.com/users/ei06125/projects/15), backed by `ei06125/ei06125-leadership`, and the management board is [project 16, `ei06125--management`](https://github.com/users/ei06125/projects/16), backed by `ei06125/agnis--governance` (this repository, renamed from `github-project-settings` on 2027-01-01). Rerun with `--project 15` or `--project 16`, never `--create`.
 
 A Theme is a high-level strategic OKR aligned with the vision, mission and values. Its purpose is to be defined, measured and optimized: for example Cost, optimizing the tokens that are not used. A Theme is never closed. It has no workflow status: its board column is `Theme Maturity`, the CMMI level the Theme has reached, from **0 - Incomplete** through 1 - Initial, 2 - Managed, 3 - Defined and 4 - Quantitatively Managed to **5 - Optimizing**. The configuration is the source of truth for the columns; a Theme's own level is where it sits on the board, set by hand. `Theme Kind` separates capability Themes (how the work is done) from outcome Themes (what is delivered and for whom).
 
