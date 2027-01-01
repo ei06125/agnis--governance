@@ -28,7 +28,7 @@ done
 [[ "$repo" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]] || { echo 'Expected --repo OWNER/REPO' >&2; exit 1; }
 [[ (-n "$project_number" && -z "$title") || (-z "$project_number" && -n "$title") ]] || { echo 'Choose --project or --create' >&2; exit 1; }
 [[ -z "$project_number" || "$project_number" =~ ^[1-9][0-9]*$ ]] || exit 1
-jq -e '(.issue_types|length)>0 and (.fields|length)>0 and (.views|length)>0' "$config" >/dev/null
+jq -e '(.issue_types|length)>0 and (.fields|length)>0 and (.views|length)>0 and (.fields|all(has("options") or .type=="NUMBER"))' "$config" >/dev/null
 owner=${repo%/*}
 owner_data=$(gh api "users/$owner")
 owner_id=$(jq -er .node_id <<<"$owner_data")
@@ -60,7 +60,7 @@ mutate() {
 # @brief Read project fields and views, refusing truncated inventories.
 # @return Nonzero if the project is absent or an inventory exceeds 100 entries.
 read_project() {
-  project=$(gh api graphql -f query="query(\$owner:String!,\$number:Int!){$graphql_owner(login:\$owner){projectV2(number:\$number){id number url fields(first:100){pageInfo{hasNextPage} nodes{... on ProjectV2FieldCommon{id name databaseId} ... on ProjectV2SingleSelectField{options{id name color description}}}} views(first:100){pageInfo{hasNextPage} nodes{id name layout filter verticalGroupByFields(first:10){nodes{... on ProjectV2FieldCommon{name}}} fields(first:100){nodes{... on ProjectV2FieldCommon{id}}}}}}}}" -f owner="$owner" -F number="$project_number" --jq ".data.$graphql_owner.projectV2")
+  project=$(gh api graphql -f query="query(\$owner:String!,\$number:Int!){$graphql_owner(login:\$owner){projectV2(number:\$number){id number url fields(first:100){pageInfo{hasNextPage} nodes{... on ProjectV2FieldCommon{id name databaseId dataType} ... on ProjectV2SingleSelectField{options{id name color description}}}} views(first:100){pageInfo{hasNextPage} nodes{id name layout filter verticalGroupByFields(first:10){nodes{... on ProjectV2FieldCommon{name}}} fields(first:100){nodes{... on ProjectV2FieldCommon{id}}}}}}}}" -f owner="$owner" -F number="$project_number" --jq ".data.$graphql_owner.projectV2")
   jq -e '.id != null and (.fields.pageInfo.hasNextPage|not) and (.views.pageInfo.hasNextPage|not)' <<<"$project" >/dev/null
 }
 
@@ -73,7 +73,7 @@ types=$(gh api --paginate "repos/$repo/issue-types" --slurp | jq 'add')
 if [[ "$apply" == 0 ]]; then
   printf 'Preview only: repository=%s owner-type=%s project=%s\n' "$repo" "$owner_type" "${project_number:-new: $title}"
   jq -r '.issue_types[] | "Ensure issue type: \(.name)"' "$config"
-  jq -r '.fields[] | "Ensure field: \(.name) [\(.options|join(", "))]"' "$config"
+  jq -r '.fields[] | "Ensure field: \(.name) [\((.options // ["number"])|join(", "))]"' "$config"
   jq -r '.views[] | "Ensure board: \(.name); filter=\(.filter); columns=\(.column)"' "$config"
   echo 'Ensure intake, area, type, and status labels. Existing issues remain untouched.'
   echo 'Use --apply to write. Native issue-type creation requires account/organization permissions.'
@@ -119,6 +119,16 @@ if [[ ! -f "$state_dir/before.json" ]]; then printf '%s\n' "$project" > "$state_
 while IFS= read -r spec; do
   name=$(jq -r .name <<<"$spec")
   existing=$(jq -c --arg name "$name" '[.fields.nodes[] | select(.name==$name)] | if length>1 then error("Duplicate field name") else .[0] end' <<<"$project")
+  if [[ "$(jq -r '.type // "SINGLE_SELECT"' <<<"$spec")" == NUMBER ]]; then
+    # A number field has no options to reconcile: create it when absent.
+    if [[ "$existing" == null ]]; then
+      input=$(jq -nc --arg project "$project_id" --arg name "$name" '{projectId:$project,name:$name,dataType:"NUMBER"}')
+      mutate 'mutation($input:CreateProjectV2FieldInput!){createProjectV2Field(input:$input){projectV2Field{... on ProjectV2FieldCommon{id name}}}}' "$input"
+    elif ! jq -e '.dataType=="NUMBER"' <<<"$existing" >/dev/null; then
+      echo "Existing field '$name' is not a number field; resolve manually" >&2; exit 1
+    fi
+    continue
+  fi
   if [[ "$existing" != null ]] && ! jq -e 'has("options")' <<<"$existing" >/dev/null; then
     echo "Existing field '$name' is not single-select; resolve manually" >&2; exit 1
   fi

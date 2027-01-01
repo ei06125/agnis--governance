@@ -1,0 +1,27 @@
+{
+  "issue_types": [
+    {"name":"Initiative","description":"SMART goal under a Theme that defines, measures or optimizes it.","color":"BLUE"}
+  ],
+  "fields": [
+    {"name":"Stage","options":["Request","Define","Design","Verify","Produce","Evaluate","Deliver","Operate"]},
+    {"name":"Purpose","options":["Define","Measure","Optimize"]},
+    {"name":"Function","options":["Engineering","Product","Marketing","Finance","Legal","People","Operations"]},
+    {"name":"Priority","options":["P0 - Critical","P1 - High","P2 - Medium","P3 - Low"]},
+    {"name":"Interaction points","type":"NUMBER"}
+  ],
+  "views": [
+    {"name":"Initiatives","filter":"type:Initiative","column":"Stage"},
+    {"name":"Roadmap","filter":"type:Initiative","column":"Priority"},
+    {"name":"Purposes","filter":"type:Initiative","column":"Purpose"},
+    {"name":"Functions","filter":"type:Initiative","column":"Function"}
+  ],
+  "card_fields": ["Title","Assignees","Parent issue","Sub-issues progress","Priority","Purpose","Function","Stage","Interaction points"],
+  "stage_paths": {
+    "Full":["Request","Define","Design","Verify","Produce","Evaluate","Deliver","Operate"],
+    "Bug fix":["Request","Verify","Produce","Evaluate","Deliver"],
+    "Spike":["Request","Produce","Evaluate"],
+    "Document":["Request","Define","Produce","Evaluate","Deliver"]
+  },
+  "intake_labels": ["triage"],
+  "area_labels": []
+}

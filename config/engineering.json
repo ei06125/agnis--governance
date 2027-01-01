@@ -1,0 +1,29 @@
+{
+  "issue_types": [
+    {"name":"Epic","description":"Deliberate delivery umbrella grouping stories, bugs, and tasks.","color":"PURPLE"},
+    {"name":"Story","description":"User-facing capability with acceptance criteria.","color":"GREEN"},
+    {"name":"Bug","description":"Incorrect behavior with expected behavior and reproduction evidence.","color":"RED"},
+    {"name":"Task","description":"A scoped piece of work with completion criteria.","color":"YELLOW"},
+    {"name":"SubTask","description":"Implementation step linked to a Story, Bug, or Task.","color":"GRAY"}
+  ],
+  "fields": [
+    {"name":"Stage","options":["New","Requirements","Design","Verification","Implementation","Evaluation","Delivery","Maintenance"]},
+    {"name":"Epic Status","options":["Backlog","In Progress","Ready for Release","Released"]},
+    {"name":"SubTask Status","options":["To Do","In Progress","Done"]},
+    {"name":"Priority","options":["P0 - Critical","P1 - High","P2 - Medium","P3 - Low"]}
+  ],
+  "views": [
+    {"name":"Work","filter":"type:Bug,Story,Task","column":"Stage"},
+    {"name":"Epics","filter":"type:Epic","column":"Epic Status"}
+  ],
+  "card_fields": ["Title","Assignees","Parent issue","Sub-issues progress","Priority"],
+  "stage_paths": {
+    "Full":["New","Requirements","Design","Verification","Implementation","Evaluation","Delivery","Maintenance"],
+    "Bug fix":["New","Verification","Implementation","Evaluation","Delivery"],
+    "Spike":["New","Implementation","Evaluation"],
+    "Document":["New","Requirements","Implementation","Evaluation","Delivery"]
+  },
+  "intake_labels": ["intake:idea","intake:feature","intake:bug","intake:automation","triage"],
+  "area_labels": ["area:quality","area:engineering","area:security","area:privacy","area:finance","area:legal"],
+  "delivery_types": ["Story","Bug","Task"]
+}
